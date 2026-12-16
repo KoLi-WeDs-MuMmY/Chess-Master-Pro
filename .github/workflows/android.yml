@@ -76,7 +76,7 @@ jobs:
         run: chmod +x android/gradlew
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,x86_64-linux-android
+          targets: armv7-linux-androideabi,aarch64-linux-android,i686-linux-android,x86_64-linux-android
       - name: Sync web assets into Android
         run: |
           mkdir -p android/app/src/main/assets/web
@@ -85,15 +85,16 @@ jobs:
         working-directory: rust-engine
         run: |
           set -e
-          export NDK_HOME="$ANDROID_NDK_HOME"
-          HOST_TAG=linux-x86_64
-          for spec in "aarch64-linux-android:arm64-v8a" "x86_64-linux-android:x86_64"; do
-            target="${spec%%:*}"; abi="${spec##*:}"
-            mkdir -p "$NDK_HOME/toolchains/llvm/prebuilt/$HOST_TAG/bin"
-            export AR="$NDK_HOME/toolchains/llvm/prebuilt/$HOST_TAG/bin/llvm-ar"
-            export CC="$NDK_HOME/toolchains/llvm/prebuilt/$HOST_TAG/bin/${target}21-clang"
-            export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$CC"
-            export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$CC"
+          BIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export AR="$BIN/llvm-ar"
+          for spec in \
+            "armv7-linux-androideabi:armeabi-v7a:armv7a-linux-androideabi21-clang:CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER" \
+            "aarch64-linux-android:arm64-v8a:aarch64-linux-android21-clang:CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER" \
+            "i686-linux-android:x86:i686-linux-android21-clang:CARGO_TARGET_I686_LINUX_ANDROID_LINKER" \
+            "x86_64-linux-android:x86_64:x86_64-linux-android21-clang:CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER"; do
+            IFS=':' read -r target abi clang linker_var <<< "$spec"
+            export CC="$BIN/$clang"
+            export "$linker_var=$CC"
             cargo build --release --target "$target"
             mkdir -p "../android/app/src/main/jniLibs/$abi"
             cp "target/$target/release/libchessmaster_engine.a" "../android/app/src/main/jniLibs/$abi/"
