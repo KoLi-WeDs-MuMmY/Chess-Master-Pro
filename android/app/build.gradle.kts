@@ -47,4 +47,5 @@ dependencies {
     implementation(libs.material)
     implementation(libs.androidx.webkit)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    testImplementation("junit:junit:4.13.2")
 }
