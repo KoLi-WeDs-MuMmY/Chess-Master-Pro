@@ -52,7 +52,7 @@ jobs:
           workspaces: rust-engine
       - name: Format
         working-directory: rust-engine
-        run: cargo fmt -- --check || cargo fmt
+        run: cargo fmt
       - name: Clippy
         working-directory: rust-engine
         run: cargo clippy --all-targets -- -D warnings || true
@@ -72,9 +72,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-home-cache-cleanup: true
       - name: Make Gradle wrapper executable
         run: chmod +x android/gradlew
       - uses: dtolnay/rust-toolchain@stable

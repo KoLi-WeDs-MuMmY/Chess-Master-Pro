@@ -168,7 +168,7 @@ impl Position {
 
     fn apply(&mut self,m:Move){
         let (color,moving_type)=match self.board[m.from]{Some(x)=>x,None=>return};
-        if m.ep{ let (f,_)=Self::rc(m.to); let (_,rf)=Self::rc(m.from); self.board[rf*8+f]=None; }
+        if m.ep{ let (f,_)=Self::rc(m.to); let (_,rf)=Self::rc(m.from); self.board[(rf*8+f) as usize]=None; }
         self.board[m.from]=None;
         let moving=if let Some(pt)=m.promo{(color,pt)}else{(color,moving_type)};
         self.board[m.to]=Some(moving);
@@ -240,10 +240,10 @@ impl Position {
         let (color,t)=match self.board[m.from]{Some(x)=>x,None=>return String::new()};
         if m.castle{return if m.to%8==6{"O-O".into()}else{"O-O-O".into()};}
         let (ff,fr)=Self::rc(m.from);let (tf,tr)=Self::rc(m.to);
-        let dest=format!("{}{}",FILES[tf] as char,8-tr);
+        let dest=format!("{}{}",FILES[tf as usize] as char,8-tr);
         let mut san=String::new();
         if t==PAWN{
-            if ff!=tf{san.push(FILES[ff] as char);san.push('x');}
+            if ff!=tf{san.push(FILES[ff as usize] as char);san.push('x');}
             san.push_str(&dest);
             if let Some(p)=m.promo{san.push('=');san.push(match p{QUEEN=>'Q',ROOK=>'R',BISHOP=>'B',_=>'N'});}
         }else{
@@ -273,7 +273,7 @@ pub fn evaluate(fen:&str)->i32{
 /// C ABI for JNI/WASM consumers. Writes the SAN move into `out` and returns its length.
 /// Kotlin can call this through the JNI wrapper in ChessNative.kt.
 #[no_mangle]
-pub extern "C" fn cm_best_move_san(fen_ptr:*const u8, fen_len:usize, depth:i32, out:*mut u8, out_cap:usize)->usize{
+pub extern "C" fn cm_best_move_san(fen_ptr: *const u8, fen_len: usize, depth: i32, out: *mut u8, out_cap: usize) -> usize {
     if fen_ptr.is_null()||out.is_null()||out_cap==0{return 0;}
     let fen=unsafe{std::slice::from_raw_parts(fen_ptr,fen_len)};
     let fen=String::from_utf8_lossy(fen);
