@@ -33,6 +33,7 @@ struct Position {
     ep: Option<usize>,
 }
 impl Position {
+    #[allow(dead_code)]
     fn start()->Self{
         let mut board=[None;64];
         let back=[ROOK,KNIGHT,BISHOP,QUEEN,KING,BISHOP,KNIGHT,ROOK];
@@ -184,7 +185,7 @@ impl Position {
         if m.from==0||m.to==0{self.castling[3]=false;}
         if m.from==7||m.to==7{self.castling[2]=false;}
         self.ep=None;
-        let (ff,fr)=Self::rc(m.from);let (tf,tr)=Self::rc(m.to);
+        let (ff,_fr)=Self::rc(m.from);let (_tf,tr)=Self::rc(m.to);
         let t=self.piece_type_at(m.to);
         if t==PAWN && (fr-tr).abs()==2{ self.ep=Some(((fr+tr) as usize/2)*8+ff as usize); }
         self.turn=Self::other(color);
@@ -239,7 +240,7 @@ impl Position {
     fn move_to_san(&self,m:Move)->String{
         let (color,t)=match self.board[m.from]{Some(x)=>x,None=>return String::new()};
         if m.castle{return if m.to%8==6{"O-O".into()}else{"O-O-O".into()};}
-        let (ff,fr)=Self::rc(m.from);let (tf,tr)=Self::rc(m.to);
+        let (ff,_fr)=Self::rc(m.from);let (tf,tr)=Self::rc(m.to);
         let dest=format!("{}{}",FILES[tf as usize] as char,8-tr);
         let mut san=String::new();
         if t==PAWN{

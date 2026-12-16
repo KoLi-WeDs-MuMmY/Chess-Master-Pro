@@ -2,9 +2,9 @@ package com.chessmaster.app
 
 import android.annotation.SuppressLint
 import android.graphics.Color
+import android.view.HapticFeedbackConstants
 import android.os.Build
 import android.os.Bundle
-import android.view.View
 import android.view.WindowInsetsController
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -13,7 +13,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
-import org.json.JSONObject
 
 /**
  * Thin native shell. All gameplay/UI lives in the bundled WebView assets so the
@@ -23,7 +22,6 @@ import org.json.JSONObject
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
-    private var nativeEngineAvailable = false
 
     @SuppressLint("SetJavaScriptEnabled", "AddJavascriptInterface")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,13 +29,12 @@ class MainActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = Color.parseColor("#0D1410")
         window.navigationBarColor = Color.parseColor("#0D1410")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            window.insetsController?.let {
-                it.systemBarsAppearance = 0
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    it.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS)
-                }
-            }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.insetsController?.setSystemBarsAppearance(
+                0,
+                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                    WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            )
         }
 
         webView = WebView(this).apply {
@@ -66,7 +63,7 @@ class MainActivity : AppCompatActivity() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     view?.evaluateJavascript("window.ChessAppReady === true") { ready ->
-                        if (ready == "true" && nativeEngineAvailable) {
+                        if (ready == "true") {
                             view.evaluateJavascript(
                                 "window.ChessNative = { bestMove: (fen, d) => NativeBridge.bestMove(fen, d) };",
                                 null
@@ -95,9 +92,13 @@ class MainActivity : AppCompatActivity() {
             activity.webView.post {
                 val v = activity.webView
                 when (style) {
-                    "success" -> v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                    "error" -> v.performHapticFeedback(android.view.HapticFeedbackConstants.REJECT)
-                    else -> v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                    "success" -> v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                    "error" -> v.performHapticFeedback(
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+                            HapticFeedbackConstants.REJECT
+                        else HapticFeedbackConstants.LONG_PRESS
+                    )
+                    else -> v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                 }
             }
         }
