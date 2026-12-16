@@ -1,0 +1,3 @@
+-keep class com.chessmaster.app.ChessNative { *; }
+-keepattributes *Annotation*
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }

@@ -1,0 +1,20 @@
+[package]
+name = "chessmaster_engine"
+version = "1.0.0"
+edition = "2021"
+description = "Fast Rust chess engine for Chess Master (WASM + Android JNI)"
+
+[lib]
+name = "chessmaster_engine"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[dependencies]
+# Optional: uncomment to enable wasm-bindgen for the web target.
+# wasm-bindgen = "0.2"
