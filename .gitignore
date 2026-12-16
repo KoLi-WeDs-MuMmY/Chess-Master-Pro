@@ -17,3 +17,12 @@ local.properties
 .env
 debug.keystore
 .android-preview/
+
+# Chess Master Android project lives under android/
+/android/.gradle/
+/android/local.properties
+/android/build/
+/android/app/build/
+/android/app/.cxx/
+/android/app/src/main/jniLibs/
+/android/captures/
