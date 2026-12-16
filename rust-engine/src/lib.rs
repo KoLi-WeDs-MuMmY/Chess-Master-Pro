@@ -19,6 +19,7 @@ const KNIGHT_D: [(i32,i32);8] = [(1,2),(2,1),(2,-1),(1,-2),(-1,-2),(-2,-1),(-2,1
 const KING_D: [(i32,i32);8] = [(1,0),(1,1),(0,1),(-1,1),(-1,0),(-1,-1),(0,-1),(1,-1)];
 const BISHOP_D: [(i32,i32);4] = [(1,1),(1,-1),(-1,1),(-1,-1)];
 const ROOK_D: [(i32,i32);4] = [(1,0),(-1,0),(0,1),(0,-1)];
+const QUEEN_D: [(i32,i32);8] = [(1,1),(1,-1),(-1,1),(-1,-1),(1,0),(-1,0),(0,1),(0,-1)];
 const VAL: [i32;7] = [0,100,320,330,500,900,20000];
 
 #[derive(Clone, Copy, Debug)]
@@ -144,7 +145,7 @@ impl Position {
                     }
                 }
                 _=>{
-                    let dirs: &[(i32,i32)] = match t{BISHOP=>&BISHOP_D,ROOK=>&ROOK_D,_=>&[(1,1),(1,-1),(-1,1),(-1,-1),(1,0),(-1,0),(0,1),(0,-1)]};
+                    let dirs: &[(i32,i32)] = match t{BISHOP=>&BISHOP_D,ROOK=>&ROOK_D,_=>&QUEEN_D};
                     for (df,rd) in dirs{
                         let (mut nf,mut nr)=(f+df,r+rd);
                         while let Some(to)=Self::idx(nf,nr){
@@ -185,7 +186,7 @@ impl Position {
         if m.from==0||m.to==0{self.castling[3]=false;}
         if m.from==7||m.to==7{self.castling[2]=false;}
         self.ep=None;
-        let (ff,_fr)=Self::rc(m.from);let (_tf,tr)=Self::rc(m.to);
+        let (ff,fr)=Self::rc(m.from);let (_tf,tr)=Self::rc(m.to);
         let t=self.piece_type_at(m.to);
         if t==PAWN && (fr-tr).abs()==2{ self.ep=Some(((fr+tr) as usize/2)*8+ff as usize); }
         self.turn=Self::other(color);
